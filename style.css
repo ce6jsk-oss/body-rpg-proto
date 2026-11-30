@@ -152,6 +152,13 @@ button { font-family: inherit; }
   min-width: 0;
 }
 
+@media (min-width: 901px) {
+  .stage-card {
+    position: sticky;
+    top: 14px;
+  }
+}
+
 /* ---------- stage ---------- */
 .stage {
   position: relative;
@@ -943,4 +950,12 @@ button { font-family: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* ---------- battle mode chrome ---------- */
+.stage.in-battle .stage-hint { opacity: 0; }
+
+@media (max-width: 640px) {
+  .stage.in-battle .stage-tools { opacity: 0; pointer-events: none; }
+  .stage.in-battle .hud-battle { top: 10px; width: min(300px, 74%); }
 }

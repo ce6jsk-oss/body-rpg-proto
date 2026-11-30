@@ -63,19 +63,19 @@
 
   var MONSTERS = {
     slime: { name: '슬라임', icon: '🟢', hp: 11, atk: 3, xp: 16, gold: 6, tier: '초급',
-      desc: '미끈거리는 입문용 사냥감', frame: { w: 2.4, h: 2.0 }, scale: 1.0,
+      desc: '미끈거리는 입문용 사냥감', frame: { w: 2.7, h: 2.2 }, scale: 1.05, x: 1.02,
       lines: ['슬라임이 몸을 움찔했다.', '축축한 소리가 났다.'] },
     goblin: { name: '고블린', icon: '👺', hp: 36, atk: 8, xp: 34, gold: 15, tier: '초급',
-      desc: '몽둥이를 든 못된 녀석', frame: { w: 2.6, h: 2.2 }, scale: 1.0,
+      desc: '몽둥이를 든 못된 녀석', frame: { w: 2.95, h: 2.5 }, scale: 1.34, x: 1.16,
       lines: ['고블린이 이를 드러냈다.', '고블린이 몽둥이를 휘두른다!'] },
     orc: { name: '오크', icon: '🪓', hp: 108, atk: 17, xp: 72, gold: 34, tier: '중급',
-      desc: '두꺼운 가죽과 근육', frame: { w: 2.9, h: 2.6 }, scale: 1.0,
+      desc: '두꺼운 가죽과 근육', frame: { w: 3.15, h: 2.9 }, scale: 1.38, x: 1.28,
       lines: ['오크가 땅을 울리며 다가온다.', '오크의 도끼가 바람을 가른다!'] },
     reaper: { name: '리퍼', icon: '💀', hp: 300, atk: 34, xp: 150, gold: 75, tier: '상급',
-      desc: '어둠에서 미끄러지는 낫', frame: { w: 3.0, h: 3.0 }, scale: 1.0,
+      desc: '어둠에서 미끄러지는 낫', frame: { w: 3.15, h: 3.0 }, scale: 1.15, x: 1.36,
       lines: ['리퍼의 낫이 공간을 갈랐다.', '등 뒤에서 서늘한 기운이 느껴진다.'] },
     dragon: { name: '드래곤', icon: '🐉', hp: 820, atk: 64, xp: 340, gold: 180, tier: '전설',
-      desc: '하늘을 태우는 고룡', frame: { w: 3.6, h: 3.4 }, scale: 1.0,
+      desc: '하늘을 태우는 고룡', frame: { w: 4.5, h: 3.9 }, scale: 1.05, x: 1.45,
       lines: ['드래곤이 날개를 펼쳤다.', '숨결이 공기를 태운다!'] }
   };
 
@@ -254,7 +254,7 @@
     if (hits <= 2 && hits < turnsToDie) return { cls: 'easy', text: hits + '방' };
     if (hits < turnsToDie) return { cls: 'mid', text: hits + '방' };
     if (hits <= turnsToDie + 2) return { cls: 'hard', text: '위험' };
-    return { cls: 'rip', text: '자살행위' };
+    return { cls: 'rip', text: '아직 무리' };
   }
 
   function renderMonsters() {
@@ -519,7 +519,7 @@
       color: color,
       roughness: o.rough === undefined ? 0.72 : o.rough,
       metalness: o.metal === undefined ? 0.06 : o.metal,
-      flatShading: true,
+      flatShading: o.flat === undefined ? true : !!o.flat,
       emissive: o.emissive === undefined ? 0x000000 : o.emissive,
       emissiveIntensity: o.ei === undefined ? 0 : o.ei,
       transparent: !!o.transparent,
@@ -535,58 +535,88 @@
     opt = opt || {};
     var isGhost = !!opt.ghost;
 
-    var skin = stdMat(0xe8b489, { rough: 0.6 });
-    var skin2 = stdMat(0xd49b71, { rough: 0.62 });
-    var cloth = stdMat(0x6c5a45, { rough: 0.92 });
-    var pants = stdMat(0x3b4356, { rough: 0.92 });
-    var boot = stdMat(0x4b3728, { rough: 0.85 });
-    var hair = stdMat(0x2b2219, { rough: 0.9 });
-    var eyeM = stdMat(0x191a20, { rough: 0.35 });
+    var skin = stdMat(0xe9b78c, { rough: 0.62, flat: false });
+    var skin2 = stdMat(0xd39a70, { rough: 0.64, flat: false });
+    var cloth = stdMat(0x7d6748, { rough: 0.92, flat: false });
+    var pants = stdMat(0x3d4457, { rough: 0.92, flat: false });
+    var boot = stdMat(0x4a3626, { rough: 0.86, flat: false });
+    var hair = stdMat(0x241c15, { rough: 0.88, flat: false });
+    var eyeWhite = stdMat(0xf6f0e4, { rough: 0.4, flat: false });
+    var iris = stdMat(0x2b2f3a, { rough: 0.3, flat: false });
+    var brow = stdMat(0x2b2118, { rough: 0.9, flat: false });
 
     var root = new THREE.Group();
     var hips = new THREE.Group();
-    hips.position.set(0, 0.9, 0);
+    hips.position.set(0, 0.92, 0);
     root.add(hips);
 
-    var pelvis = addMesh(hips, new THREE.SphereGeometry(0.19, 14, 10), pants, 0, 0.02, 0);
-    pelvis.scale.set(1, 0.8, 0.88);
+    var pelvis = addMesh(hips, new THREE.SphereGeometry(0.168, 20, 14), pants, 0, -0.01, 0);
+    pelvis.scale.set(1.1, 0.82, 0.92);
 
     var spine = new THREE.Group();
+    spine.position.y = 0.02;
     hips.add(spine);
 
-    var belly = addMesh(spine, new THREE.SphereGeometry(0.185, 18, 14), cloth, 0, 0.04, 0.015);
-    var chest = addMesh(spine, new THREE.SphereGeometry(0.196, 18, 14), cloth, 0, 0.28, 0.005);
-    chest.scale.set(1, 1.02, 0.82);
+    var torso = addMesh(spine, new THREE.CapsuleGeometry(0.19, 0.3, 8, 20), cloth, 0, 0.31, 0);
+    torso.scale.set(1.06, 1, 0.76);
 
-    var neck = addMesh(spine, new THREE.CylinderGeometry(0.062, 0.075, 0.11, 10), skin, 0, 0.44, 0.012);
+    var yoke = addMesh(spine, new THREE.SphereGeometry(0.175, 18, 12), cloth, 0, 0.49, 0);
+    yoke.scale.set(1.3, 0.52, 0.8);
+
+    var belly = addMesh(spine, new THREE.SphereGeometry(0.175, 20, 16), cloth, 0, 0.12, 0.015);
+    belly.scale.set(0.98, 0.95, 0.85);
+
+    var neck = addMesh(spine, new THREE.CylinderGeometry(0.058, 0.076, 0.2, 12), skin, 0, 0.62, 0.012);
 
     var headGroup = new THREE.Group();
-    headGroup.position.set(0, 0.52, 0.012);
+    headGroup.position.set(0, 0.765, 0.012);
+    headGroup.scale.setScalar(1.1);
     spine.add(headGroup);
-    var head = addMesh(headGroup, new THREE.SphereGeometry(0.115, 18, 14), skin, 0, 0.07, 0);
-    head.scale.set(1, 1.1, 1.02);
-    var jaw = addMesh(headGroup, new THREE.SphereGeometry(0.098, 14, 10), skin, 0, 0.012, 0.018);
-    jaw.scale.set(1, 0.78, 1);
-    addMesh(headGroup, new THREE.SphereGeometry(0.026, 8, 6), skin2, -0.112, 0.07, 0.005);
-    addMesh(headGroup, new THREE.SphereGeometry(0.026, 8, 6), skin2, 0.112, 0.07, 0.005);
-    var hairCap = addMesh(headGroup, new THREE.SphereGeometry(0.122, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.58), hair, 0, 0.08, -0.004);
-    addMesh(headGroup, new THREE.SphereGeometry(0.017, 8, 8), eyeM, -0.042, 0.072, 0.104);
-    addMesh(headGroup, new THREE.SphereGeometry(0.017, 8, 8), eyeM, 0.042, 0.072, 0.104);
+
+    var head = addMesh(headGroup, new THREE.SphereGeometry(0.125, 22, 18), skin, 0, 0.06, 0);
+    head.scale.set(0.97, 1.08, 0.98);
+    var jaw = addMesh(headGroup, new THREE.SphereGeometry(0.102, 18, 14), skin, 0, 0.005, 0.02);
+    jaw.scale.set(0.96, 0.74, 0.96);
+
+    var nose = addMesh(headGroup, new THREE.ConeGeometry(0.025, 0.052, 8), skin2, 0, 0.045, 0.114);
+    nose.rotation.x = Math.PI / 2;
+
+    addMesh(headGroup, new THREE.SphereGeometry(0.025, 10, 8), skin2, -0.12, 0.055, 0.004);
+    addMesh(headGroup, new THREE.SphereGeometry(0.025, 10, 8), skin2, 0.12, 0.055, 0.004);
+
+    var hairCap = addMesh(headGroup, new THREE.SphereGeometry(0.131, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.54), hair, 0, 0.072, -0.006);
+    hairCap.scale.set(1.02, 0.98, 1.04);
+    var hairBack = addMesh(headGroup, new THREE.SphereGeometry(0.122, 16, 12), hair, 0, 0.05, -0.05);
+    hairBack.scale.set(0.98, 0.92, 0.7);
+
+    var eyeL = addMesh(headGroup, new THREE.SphereGeometry(0.027, 12, 10), eyeWhite, -0.045, 0.06, 0.102);
+    eyeL.scale.set(1, 1.05, 0.55);
+    var eyeR = addMesh(headGroup, new THREE.SphereGeometry(0.027, 12, 10), eyeWhite, 0.045, 0.06, 0.102);
+    eyeR.scale.set(1, 1.05, 0.55);
+    addMesh(headGroup, new THREE.SphereGeometry(0.0125, 8, 8), iris, -0.045, 0.058, 0.118);
+    addMesh(headGroup, new THREE.SphereGeometry(0.0125, 8, 8), iris, 0.045, 0.058, 0.118);
+    var browL = addMesh(headGroup, new THREE.BoxGeometry(0.05, 0.011, 0.014), brow, -0.045, 0.092, 0.113);
+    browL.rotation.z = -0.12;
+    var browR = addMesh(headGroup, new THREE.BoxGeometry(0.05, 0.011, 0.014), brow, 0.045, 0.092, 0.113);
+    browR.rotation.z = 0.12;
+    var mouth = addMesh(headGroup, new THREE.BoxGeometry(0.038, 0.008, 0.01), skin2, 0, 0.008, 0.113);
+    mouth.rotation.x = 0.2;
 
     function arm(side) {
       var g = new THREE.Group();
-      g.position.set(0.212 * side, 0.36, 0);
+      g.position.set(0.252 * side, 0.49, 0);
       spine.add(g);
-      var sh = addMesh(g, new THREE.SphereGeometry(0.072, 12, 10), cloth, 0, 0, 0);
-      var up = addMesh(g, new THREE.CapsuleGeometry(0.055, 0.16, 4, 10), skin, 0, -0.115, 0);
+      var sh = addMesh(g, new THREE.SphereGeometry(0.086, 16, 12), cloth, 0, -0.005, 0);
+      var up = addMesh(g, new THREE.CapsuleGeometry(0.06, 0.17, 6, 14), skin, 0, -0.14, 0);
       var elbow = new THREE.Group();
-      elbow.position.set(0, -0.235, 0);
+      elbow.position.set(0, -0.285, 0);
       g.add(elbow);
-      var fore = addMesh(elbow, new THREE.CapsuleGeometry(0.048, 0.15, 4, 10), skin, 0, -0.095, 0);
+      var fore = addMesh(elbow, new THREE.CapsuleGeometry(0.052, 0.16, 6, 14), skin, 0, -0.1, 0);
       var hand = new THREE.Group();
-      hand.position.set(0, -0.205, 0);
+      hand.position.set(0, -0.225, 0);
       elbow.add(hand);
-      addMesh(hand, new THREE.SphereGeometry(0.05, 10, 8), skin2, 0, 0, 0);
+      var palm = addMesh(hand, new THREE.SphereGeometry(0.054, 12, 10), skin2, 0, 0, 0);
+      palm.scale.set(0.92, 1.1, 0.74);
       return { g: g, shoulder: sh, upper: up, elbow: elbow, fore: fore, hand: hand };
     }
     var armL = arm(-1);
@@ -594,30 +624,28 @@
 
     function leg(side) {
       var g = new THREE.Group();
-      g.position.set(0.098 * side, -0.02, 0);
+      g.position.set(0.1 * side, -0.03, 0);
       hips.add(g);
-      var thigh = addMesh(g, new THREE.CapsuleGeometry(0.079, 0.26, 4, 10), pants, 0, -0.21, 0);
+      var thigh = addMesh(g, new THREE.CapsuleGeometry(0.09, 0.26, 6, 14), pants, 0, -0.22, 0);
       var knee = new THREE.Group();
-      knee.position.set(0, -0.42, 0);
+      knee.position.set(0, -0.45, 0);
       g.add(knee);
-      var shin = addMesh(knee, new THREE.CapsuleGeometry(0.062, 0.24, 4, 10), pants, 0, -0.17, 0);
-      var foot = addMesh(knee, new THREE.BoxGeometry(0.11, 0.09, 0.21), boot, 0, -0.405, 0.035);
+      var shin = addMesh(knee, new THREE.CapsuleGeometry(0.068, 0.24, 6, 14), pants, 0, -0.17, 0);
+      var foot = addMesh(knee, new THREE.BoxGeometry(0.118, 0.086, 0.22), boot, 0, -0.4, 0.042);
       return { g: g, thigh: thigh, knee: knee, shin: shin, foot: foot };
     }
     var legL = leg(-1);
     var legR = leg(1);
 
-    // equip anchor groups
-    var eq =
-      {
-        torso: new THREE.Group(), head: new THREE.Group(), back: new THREE.Group(),
-        handR: armR.hand, handL: armL.hand, hips: new THREE.Group(),
-        kneeL: legL.knee, kneeR: legR.knee, footL: legL.foot, footR: legR.foot
-      };
+    var eq = {
+      torso: new THREE.Group(), head: new THREE.Group(), back: new THREE.Group(),
+      handR: armR.hand, handL: armL.hand, hips: new THREE.Group(),
+      kneeL: legL.knee, kneeR: legR.knee, footL: legL.foot, footR: legR.foot
+    };
     spine.add(eq.torso); headGroup.add(eq.head); spine.add(eq.back); hips.add(eq.hips);
 
     var aura = new THREE.Mesh(
-      new THREE.RingGeometry(0.46, 0.6, 48),
+      new THREE.RingGeometry(0.46, 0.58, 48),
       new THREE.MeshBasicMaterial({ color: 0x9a7f52, transparent: true, opacity: 0.0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
     );
     aura.rotation.x = -Math.PI / 2;
@@ -629,9 +657,9 @@
     armR.hand.add(glowLight);
 
     var H = {
-      ghostMat: isGhost ? H_ghost_mat : null,
-      root: root, hips: hips, spine: spine, pelvis: pelvis, belly: belly, chest: chest,
-      neck: neck, headGroup: headGroup, head: head, jaw: jaw, hairCap: hairCap,
+      ghostMat: null,
+      root: root, hips: hips, spine: spine, pelvis: pelvis, torso: torso, yoke: yoke,
+      belly: belly, chest: torso, neck: neck, headGroup: headGroup, head: head, jaw: jaw,
       armL: armL, armR: armR, legL: legL, legR: legR,
       aura: aura, glowLight: glowLight, eq: eq,
       tier: -1, cape: null, wingL: null, wingR: null, halo: null,
@@ -660,20 +688,20 @@
 
     if (isGhost) {
       var ghostMat = new THREE.MeshStandardMaterial({
-        color: 0x7fd6ff, emissive: 0x1f6f96, emissiveIntensity: 0.55,
-        transparent: true, opacity: 0.28, roughness: 0.3, metalness: 0.1,
-        flatShading: true, depthWrite: false
+        color: 0x8fdcff, emissive: 0x2a86b8, emissiveIntensity: 0.9,
+        transparent: true, opacity: 0.42, roughness: 0.35, metalness: 0.05,
+        flatShading: false, depthWrite: false
       });
       H.ghostMat = ghostMat;
       root.traverse(function (o) {
-        if (o.isMesh) {
+        if (o.isMesh && o !== aura) {
           o.material = ghostMat;
           o.castShadow = false;
           o.receiveShadow = false;
         }
       });
       aura.material.color.setHex(0x69c8ff);
-      aura.material.opacity = 0.3;
+      aura.material.opacity = 0.32;
       glowLight.intensity = 0;
       root.traverse(function (o) { if (o.isLight) o.intensity = 0; });
     }
@@ -690,133 +718,147 @@
 
   /* ---------------- 장비 ---------------- */
   function buildGear(H, tier, isGhost) {
-    var isZ = function (m) { return m; };
-    var metalCols = [0x6a7482, 0x9aa3ad, 0xb3bcc7, 0xd2dae4, 0xe0b04a];
+    var metalCols = [0x7b8592, 0x9aa3ad, 0xb6bfca, 0xd2dae4, 0xe0b04a];
     var leatherCols = [0x6a563e, 0x6b4a2f, 0x59422b, 0x4f3527, 0x472a20];
     var trimCols = [0x8a7448, 0xa8863f, 0xc9a44c, 0xe3c46a, 0xf0d27f];
 
-    var metal = stdMat(metalCols[tier], { metal: tier >= 2 ? 0.82 : 0.55, rough: tier >= 2 ? 0.34 : 0.5 });
-    var leather = stdMat(leatherCols[tier], { rough: 0.85 });
-    var trim = stdMat(trimCols[tier], { metal: 0.9, rough: 0.32 });
-    var clothM = stdMat(tier === 4 ? 0x7a1f24 : (tier >= 2 ? 0x2c3550 : 0x5c4a38), { rough: 0.95 });
-    var glowM = stdMat(0x9fe4ff, { emissive: 0x38a6ff, ei: 1.8, rough: 0.2, metal: 0.4 });
+    var metal = stdMat(metalCols[tier], { metal: tier >= 2 ? 0.85 : 0.55, rough: tier >= 2 ? 0.32 : 0.5 });
+    var leather = stdMat(leatherCols[tier], { rough: 0.86, flat: false });
+    var trim = stdMat(trimCols[tier], { metal: 0.9, rough: 0.3 });
+    var clothM = stdMat(tier === 4 ? 0x6d1a20 : (tier >= 2 ? 0x2b3450 : 0x5f4c38), { rough: 0.95, flat: false });
 
-    // ---- 몸통 ----
+    // ---- 몸통: 몸 형태를 감싸는 껍질 ----
     if (tier === 0) {
-      H.addEq(H.eq.torso, new THREE.CylinderGeometry(0.205, 0.23, 0.4, 12, 1, true), clothM, 0, 0.12, 0.005);
-      H.addEq(H.eq.torso, new THREE.TorusGeometry(0.205, 0.017, 6, 18), leather, 0, -0.02, 0.01, Math.PI / 2);
-      H.addEq(H.eq.torso, new THREE.SphereGeometry(0.085, 10, 8), clothM, -0.205, 0.35, 0);
-      H.addEq(H.eq.torso, new THREE.SphereGeometry(0.085, 10, 8), clothM, 0.205, 0.35, 0);
+      H.addEq(H.eq.torso, new THREE.TorusGeometry(0.198, 0.022, 6, 22), leather, 0, 0.055, 0.006, Math.PI / 2);
+      H.addEq(H.eq.torso, new THREE.BoxGeometry(0.075, 0.06, 0.03), trim, 0, 0.055, 0.2);
+      H.addEq(H.eq.torso, new THREE.TorusGeometry(0.115, 0.017, 5, 18), leather, 0, 0.53, 0.01, Math.PI / 2.3);
+      H.addEq(H.eq.torso, new THREE.SphereGeometry(0.088, 12, 10), clothM, -0.232, 0.485, 0);
+      H.addEq(H.eq.torso, new THREE.SphereGeometry(0.088, 12, 10), clothM, 0.232, 0.485, 0);
+      H.addEq(H.eq.torso, new THREE.BoxGeometry(0.04, 0.26, 0.02), leather, -0.05, 0.33, 0.168, 0, 0, 0.12);
+      H.addEq(H.eq.torso, new THREE.BoxGeometry(0.04, 0.26, 0.02), leather, 0.05, 0.33, 0.168, 0, 0, -0.12);
+      H.addEq(H.armL.g, new THREE.CylinderGeometry(0.076, 0.063, 0.17, 10), clothM, 0, -0.12, 0);
+      H.addEq(H.armR.g, new THREE.CylinderGeometry(0.076, 0.063, 0.17, 10), clothM, 0, -0.12, 0);
     } else if (tier === 1) {
-      H.addEq(H.eq.torso, new THREE.CylinderGeometry(0.212, 0.225, 0.34, 12), leather, 0, 0.27, 0.005);
-      H.addEq(H.eq.torso, new THREE.BoxGeometry(0.1, 0.5, 0.03), leather, -0.14, 0.22, 0.16, 0, 0, -0.1);
-      H.addEq(H.eq.torso, new THREE.BoxGeometry(0.1, 0.5, 0.03), leather, 0.14, 0.22, 0.16, 0, 0, 0.1);
-      H.addEq(H.eq.torso, new THREE.TorusGeometry(0.21, 0.024, 6, 20), leather, 0, 0.03, 0.008, Math.PI / 2);
-      H.addEq(H.eq.torso, new THREE.BoxGeometry(0.055, 0.05, 0.03), trim, 0, 0.03, 0.215);
-      H.addEq(H.eq.torso, new THREE.SphereGeometry(0.1, 10, 8), leather, -0.215, 0.36, 0, 0, 0, -0.2);
-      H.addEq(H.eq.torso, new THREE.SphereGeometry(0.1, 10, 8), leather, 0.215, 0.36, 0, 0, 0, 0.2);
+      var cuir = H.addEq(H.eq.torso, new THREE.CapsuleGeometry(0.198, 0.3, 8, 20), leather, 0, 0.36, 0.004);
+      cuir.scale.set(1.1, 1.02, 0.82);
+      H.addEq(H.eq.torso, new THREE.CapsuleGeometry(0.192, 0.3, 8, 18), leather, 0, 0.16, 0.004).scale.set(1.12, 1, 0.86);
+      H.addEq(H.eq.torso, new THREE.TorusGeometry(0.213, 0.021, 6, 22), leather, 0, 0.09, 0.004, Math.PI / 2);
+      H.addEq(H.eq.torso, new THREE.BoxGeometry(0.06, 0.055, 0.03), trim, 0, 0.09, 0.203);
+      H.addEq(H.eq.torso, new THREE.BoxGeometry(0.085, 0.42, 0.024), leather, -0.115, 0.36, 0.14, 0, 0, -0.12);
+      H.addEq(H.eq.torso, new THREE.BoxGeometry(0.085, 0.42, 0.024), leather, 0.115, 0.36, 0.14, 0, 0, 0.12);
+      H.addEq(H.eq.torso, new THREE.SphereGeometry(0.105, 12, 10), leather, -0.252, 0.49, 0, 0, 0, -0.16);
+      H.addEq(H.eq.torso, new THREE.SphereGeometry(0.105, 12, 10), leather, 0.252, 0.49, 0, 0, 0, 0.16);
     } else if (tier === 2) {
-      H.addEq(H.eq.torso, new THREE.CylinderGeometry(0.215, 0.23, 0.36, 12), metal, 0, 0.28, 0.005);
-      H.addEq(H.eq.torso, new THREE.CylinderGeometry(0.205, 0.215, 0.2, 12, 1, true), metal, 0, 0.06, 0.01);
-      H.addEq(H.eq.torso, new THREE.TorusGeometry(0.215, 0.02, 6, 20), trim, 0, 0.1, 0.008, Math.PI / 2);
-      H.addEq(H.eq.torso, new THREE.SphereGeometry(0.115, 12, 8), metal, -0.225, 0.37, 0);
-      H.addEq(H.eq.torso, new THREE.SphereGeometry(0.115, 12, 8), metal, 0.225, 0.37, 0);
-      H.addEq(H.eq.torso, new THREE.CylinderGeometry(0.2, 0.24, 0.16, 12, 1, true), clothM, 0, -0.06, 0.01);
+      var plate = H.addEq(H.eq.torso, new THREE.CapsuleGeometry(0.202, 0.28, 8, 22), metal, 0, 0.38, 0.005);
+      plate.scale.set(1.11, 1, 0.84);
+      H.addEq(H.eq.torso, new THREE.CapsuleGeometry(0.196, 0.26, 8, 18), metal, 0, 0.18, 0.005).scale.set(1.13, 1, 0.88);
+      H.addEq(H.eq.torso, new THREE.TorusGeometry(0.215, 0.017, 6, 24), trim, 0, 0.12, 0.004, Math.PI / 2);
+      H.addEq(H.eq.torso, new THREE.SphereGeometry(0.122, 14, 10), metal, -0.258, 0.49, 0);
+      H.addEq(H.eq.torso, new THREE.SphereGeometry(0.122, 14, 10), metal, 0.258, 0.49, 0);
+      H.addEq(H.eq.torso, new THREE.CylinderGeometry(0.2, 0.225, 0.16, 20, 1, true), clothM, 0, 0.0, 0.004);
     } else {
-      // 기사 / 용기사 플레이트
-      H.addEq(H.eq.torso, new THREE.CylinderGeometry(0.218, 0.235, 0.42, 14), metal, 0, 0.27, 0.005);
-      H.addEq(H.eq.torso, new THREE.BoxGeometry(0.2, 0.16, 0.06), trim, 0, 0.35, 0.175);
-      H.addEq(H.eq.torso, new THREE.TorusGeometry(0.215, 0.022, 6, 22), trim, 0, 0.09, 0.008, Math.PI / 2);
-      H.addEq(H.eq.torso, new THREE.CylinderGeometry(0.205, 0.245, 0.12, 14, 1, true), clothM, 0, -0.03, 0.01);
-      // 큰 어깨 갑주
-      H.addEq(H.eq.torso, new THREE.SphereGeometry(0.125, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), metal, -0.235, 0.37, -0.01, 0, 0, -0.28);
-      H.addEq(H.eq.torso, new THREE.SphereGeometry(0.125, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), metal, 0.235, 0.37, -0.01, 0, 0, 0.28);
-      H.addEq(H.eq.torso, new THREE.TorusGeometry(0.09, 0.012, 5, 14), trim, -0.245, 0.44, 0, Math.PI / 2, 0, 0.28);
-      H.addEq(H.eq.torso, new THREE.TorusGeometry(0.09, 0.012, 5, 14), trim, 0.245, 0.44, 0, Math.PI / 2, 0, -0.28);
+      var plate2 = H.addEq(H.eq.torso, new THREE.CapsuleGeometry(0.204, 0.28, 8, 24), metal, 0, 0.38, 0.005);
+      plate2.scale.set(1.12, 1, 0.85);
+      H.addEq(H.eq.torso, new THREE.CapsuleGeometry(0.198, 0.26, 8, 20), metal, 0, 0.18, 0.005).scale.set(1.14, 1, 0.89);
+      H.addEq(H.eq.torso, new THREE.BoxGeometry(0.2, 0.12, 0.05), trim, 0, 0.44, 0.15);
+      H.addEq(H.eq.torso, new THREE.TorusGeometry(0.045, 0.01, 5, 14), trim, 0, 0.3, 0.175);
+      H.addEq(H.eq.torso, new THREE.TorusGeometry(0.218, 0.02, 6, 24), trim, 0, 0.12, 0.004, Math.PI / 2);
+      H.addEq(H.eq.torso, new THREE.CylinderGeometry(0.2, 0.23, 0.14, 20, 1, true), clothM, 0, 0.0, 0.004);
+      H.addEq(H.eq.torso, new THREE.SphereGeometry(0.137, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.6), metal, -0.262, 0.49, -0.008, 0, 0, -0.24);
+      H.addEq(H.eq.torso, new THREE.SphereGeometry(0.137, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.6), metal, 0.262, 0.49, -0.008, 0, 0, 0.24);
+      H.addEq(H.eq.torso, new THREE.TorusGeometry(0.098, 0.012, 5, 16), trim, -0.263, 0.55, 0, Math.PI / 2, 0, 0.24);
+      H.addEq(H.eq.torso, new THREE.TorusGeometry(0.098, 0.012, 5, 16), trim, 0.263, 0.55, 0, Math.PI / 2, 0, -0.24);
     }
 
-    // ---- 팔 (팔뚝/건틀릿) ----
+    // ---- 팔 ----
     if (tier >= 1) {
       var brM = tier >= 3 ? metal : leather;
-      H.addEq(H.armL.elbow, new THREE.CylinderGeometry(0.056, 0.05, 0.15, 8), brM, 0, -0.11, 0);
-      H.addEq(H.armR.elbow, new THREE.CylinderGeometry(0.056, 0.05, 0.15, 8), brM, 0, -0.11, 0);
+      H.addEq(H.armL.elbow, new THREE.CylinderGeometry(0.058, 0.052, 0.15, 10), brM, 0, -0.1, 0);
+      H.addEq(H.armR.elbow, new THREE.CylinderGeometry(0.058, 0.052, 0.15, 10), brM, 0, -0.1, 0);
       if (tier >= 3) {
-        H.addEq(H.armL.elbow, new THREE.TorusGeometry(0.055, 0.008, 4, 12), trim, 0, -0.183, 0, Math.PI / 2);
-        H.addEq(H.armR.elbow, new THREE.TorusGeometry(0.055, 0.008, 4, 12), trim, 0, -0.183, 0, Math.PI / 2);
+        H.addEq(H.armL.elbow, new THREE.TorusGeometry(0.057, 0.008, 4, 14), trim, 0, -0.172, 0, Math.PI / 2);
+        H.addEq(H.armR.elbow, new THREE.TorusGeometry(0.057, 0.008, 4, 14), trim, 0, -0.172, 0, Math.PI / 2);
       }
     }
 
-    // ---- 다리/부츠 ----
+    // ---- 다리 ----
     if (tier >= 2) {
-      H.addEq(H.legL.knee, new THREE.CylinderGeometry(0.072, 0.066, 0.3, 8), tier >= 3 ? metal : leather, 0, -0.2, 0);
-      H.addEq(H.legR.knee, new THREE.CylinderGeometry(0.072, 0.066, 0.3, 8), tier >= 3 ? metal : leather, 0, -0.2, 0);
+      H.addEq(H.legL.knee, new THREE.CylinderGeometry(0.079, 0.072, 0.3, 10), tier >= 3 ? metal : leather, 0, -0.18, 0);
+      H.addEq(H.legR.knee, new THREE.CylinderGeometry(0.079, 0.072, 0.3, 10), tier >= 3 ? metal : leather, 0, -0.18, 0);
     }
     if (tier >= 1) {
       var bootM = tier >= 3 ? metal : leather;
-      H.addEq(H.legL.foot, new THREE.BoxGeometry(0.13, 0.11, 0.24), bootM, 0, 0.01, 0.01);
-      H.addEq(H.legR.foot, new THREE.BoxGeometry(0.13, 0.11, 0.24), bootM, 0, 0.01, 0.01);
+      H.addEq(H.legL.foot, new THREE.BoxGeometry(0.13, 0.1, 0.245), bootM, 0, 0.004, 0.005);
+      H.addEq(H.legR.foot, new THREE.BoxGeometry(0.13, 0.1, 0.245), bootM, 0, 0.004, 0.005);
     }
 
     // ---- 머리 ----
     if (tier === 1) {
-      H.addEq(H.eq.head, new THREE.TorusGeometry(0.113, 0.014, 5, 18), leather, 0, 0.075, 0, Math.PI / 2);
+      H.addEq(H.eq.head, new THREE.TorusGeometry(0.124, 0.012, 5, 20), leather, 0, 0.068, 0, Math.PI / 2);
     } else if (tier === 2) {
-      H.addEq(H.eq.head, new THREE.SphereGeometry(0.125, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), metal, 0, 0.085, 0);
-      H.addEq(H.eq.head, new THREE.BoxGeometry(0.03, 0.1, 0.03), metal, 0, 0.06, 0.13);
-      H.addEq(H.eq.head, new THREE.TorusGeometry(0.12, 0.01, 5, 18), trim, 0, 0.075, 0, Math.PI / 2);
+      H.addEq(H.eq.head, new THREE.SphereGeometry(0.134, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.58), metal, 0, 0.072, 0);
+      H.addEq(H.eq.head, new THREE.BoxGeometry(0.026, 0.1, 0.028), metal, 0, 0.05, 0.128);
+      H.addEq(H.eq.head, new THREE.BoxGeometry(0.16, 0.028, 0.02), metal, 0, 0.088, 0.113);
+      H.addEq(H.eq.head, new THREE.TorusGeometry(0.128, 0.009, 5, 20), trim, 0, 0.068, 0, Math.PI / 2);
     } else if (tier >= 3) {
-      H.addEq(H.eq.head, new THREE.SphereGeometry(0.128, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), metal, 0, 0.085, 0);
-      H.addEq(H.eq.head, new THREE.BoxGeometry(0.035, 0.11, 0.035), metal, 0, 0.055, 0.132);
-      H.addEq(H.eq.head, new THREE.TorusGeometry(0.125, 0.011, 5, 20), trim, 0, 0.075, 0, Math.PI / 2);
-      // 투구 깃털
-      var plume = stdMat(tier === 4 ? 0xff7a3c : 0xc0392b, { rough: 0.8, emissive: tier === 4 ? 0x662000 : 0x000000, ei: tier === 4 ? 0.6 : 0 });
-      H.addEq(H.eq.head, new THREE.ConeGeometry(0.045, 0.26, 8), plume, 0, 0.26, -0.04, 0.35);
+      H.addEq(H.eq.head, new THREE.SphereGeometry(0.138, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.62), metal, 0, 0.072, 0);
+      H.addEq(H.eq.head, new THREE.BoxGeometry(0.03, 0.11, 0.03), metal, 0, 0.045, 0.13);
+      H.addEq(H.eq.head, new THREE.BoxGeometry(0.17, 0.03, 0.022), metal, 0, 0.088, 0.116);
+      H.addEq(H.eq.head, new THREE.TorusGeometry(0.133, 0.01, 5, 22), trim, 0, 0.068, 0, Math.PI / 2);
+      H.addEq(H.eq.head, new THREE.BoxGeometry(0.05, 0.12, 0.03), metal, -0.128, 0.04, 0.06);
+      H.addEq(H.eq.head, new THREE.BoxGeometry(0.05, 0.12, 0.03), metal, 0.128, 0.04, 0.06);
+      var plume = stdMat(tier === 4 ? 0xff7a3c : 0xb33a2c, { rough: 0.8, emissive: tier === 4 ? 0x662000 : 0x000000, ei: tier === 4 ? 0.7 : 0 });
+      H.addEq(H.eq.head, new THREE.ConeGeometry(0.045, 0.28, 8), plume, 0, 0.26, -0.05, 0.32);
       if (tier === 4) {
-        H.halo = H.addEq(H.eq.head, new THREE.TorusGeometry(0.14, 0.012, 6, 24), trim, 0, 0.3, 0, Math.PI / 2);
+        H.halo = H.addEq(H.eq.head, new THREE.TorusGeometry(0.15, 0.011, 6, 26), trim, 0, 0.3, 0, Math.PI / 2);
       }
     }
 
     // ---- 망토 / 날개 ----
     if (tier >= 3) {
-      var capeMat = stdMat(tier === 4 ? 0x8e1c22 : 0x243457, { rough: 0.95, side: THREE.DoubleSide });
-      var cape = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.86, 8, 6), capeMat);
-      cape.position.set(0, 0.12, -0.14);
-      cape.rotation.x = 0.22;
+      var capeMat = stdMat(tier === 4 ? 0x8e1c22 : 0x26365c, { rough: 0.95, side: THREE.DoubleSide, flat: false });
+      var cs = new THREE.Shape();
+      cs.moveTo(-0.3, 0.44);
+      cs.lineTo(0.3, 0.44);
+      cs.lineTo(0.37, -0.42);
+      cs.quadraticCurveTo(0, -0.52, -0.37, -0.42);
+      cs.closePath();
+      var cape = new THREE.Mesh(new THREE.ShapeGeometry(cs, 6), capeMat);
+      cape.position.set(0, 0.26, -0.155);
+      cape.rotation.x = 0.3;
       cape.castShadow = true;
       H.eq.back.add(cape);
       H.eqMeshes.push(cape);
       H.cape = cape;
     }
     if (tier === 4) {
-      var wingMat = stdMat(0xb32b2b, { rough: 0.9, side: THREE.DoubleSide, emissive: 0x2a0505, ei: 0.5 });
+      var wingMat = stdMat(0xa82626, { rough: 0.9, side: THREE.DoubleSide, emissive: 0x2a0505, ei: 0.55, flat: false });
       var shape = new THREE.Shape();
       shape.moveTo(0, 0);
-      shape.quadraticCurveTo(0.18, 0.34, 0.52, 0.3);
-      shape.quadraticCurveTo(0.34, 0.1, 0.42, -0.16);
-      shape.quadraticCurveTo(0.2, -0.04, 0, 0);
+      shape.quadraticCurveTo(0.2, 0.36, 0.56, 0.3);
+      shape.quadraticCurveTo(0.36, 0.1, 0.44, -0.2);
+      shape.quadraticCurveTo(0.22, -0.05, 0, 0);
       var wg = new THREE.ShapeGeometry(shape);
       var wl = new THREE.Mesh(wg, wingMat);
-      wl.position.set(-0.1, 0.3, -0.16);
-      wl.rotation.y = 1.9;
+      wl.position.set(-0.12, 0.42, -0.18);
+      wl.rotation.y = 1.95;
       H.eq.back.add(wl); H.eqMeshes.push(wl); H.wingL = wl;
       var wr = new THREE.Mesh(wg, wingMat);
-      wr.position.set(0.1, 0.3, -0.16);
-      wr.rotation.y = 1.24;
+      wr.position.set(0.12, 0.42, -0.18);
+      wr.rotation.y = 1.19;
       wr.scale.x = -1;
       H.eq.back.add(wr); H.eqMeshes.push(wr); H.wingR = wr;
     }
 
     // ---- 무기 ----
-    var bladeKind = TIERS[tier].blade;
-    var weapon = buildWeapon(bladeKind);
-    weapon.rotation.x = -2.15;
-    weapon.position.set(0, -0.02, 0.01);
+    var weapon = buildWeapon(TIERS[tier].blade);
+    weapon.rotation.set(0.78, 0.12, 0.14);
+    weapon.position.set(0.0, -0.03, 0.05);
     H.armR.hand.add(weapon);
     H.eqMeshes.push(weapon);
 
-    // 무기 빛
-    if (tier === 3) { H.glowLight.color.setHex(0x7fc8ff); H.glowLight.intensity = 1.5; }
-    else if (tier === 4) { H.glowLight.color.setHex(0xff8a3d); H.glowLight.intensity = 2.2; }
+    if (tier === 3) { H.glowLight.color.setHex(0x7fc8ff); H.glowLight.intensity = 1.2; }
+    else if (tier === 4) { H.glowLight.color.setHex(0xff8a3d); H.glowLight.intensity = 1.8; }
     else H.glowLight.intensity = 0;
 
     H.aura.material.color.setHex(TIERS[tier].aura);
@@ -826,44 +868,46 @@
       H.aura.material.color.setHex(0x69c8ff);
       H.aura.material.opacity = 0.3;
       H.root.traverse(function (o) {
-        if (o.isMesh && o.material && o.material.type === 'MeshStandardMaterial') o.material = H.ghostMat;
+        if (o.isMesh && o.material && o.material.type === 'MeshStandardMaterial' && o !== H.aura) o.material = H.ghostMat;
         if (o.isLight) o.intensity = 0;
       });
     }
-    return isZ(H);
   }
 
   function buildWeapon(kind) {
     var g = new THREE.Group();
     if (kind === 'club') {
-      var wood = stdMat(0x7b5533, { rough: 0.9 });
-      var wood2 = stdMat(0x8d6740, { rough: 0.9 });
-      addMesh(g, new THREE.CylinderGeometry(0.024, 0.02, 0.42, 8), wood, 0, 0.2, 0);
-      addMesh(g, new THREE.SphereGeometry(0.058, 10, 8), wood2, 0, 0.42, 0);
-      addMesh(g, new THREE.SphereGeometry(0.032, 8, 6), wood2, 0.03, 0.34, 0.02);
-      addMesh(g, new THREE.SphereGeometry(0.026, 8, 6), wood2, -0.035, 0.24, -0.01);
-      addMesh(g, new THREE.SphereGeometry(0.018, 6, 6), wood, 0, -0.03, 0);
+      var wood = stdMat(0x7b5533, { rough: 0.9, flat: false });
+      var wood2 = stdMat(0x946c42, { rough: 0.9, flat: false });
+      addMesh(g, new THREE.CylinderGeometry(0.024, 0.018, 0.36, 8), wood, 0, 0.17, 0);
+      var knob = addMesh(g, new THREE.SphereGeometry(0.056, 12, 10), wood2, 0, 0.36, 0);
+      knob.scale.set(1, 1.15, 1);
+      addMesh(g, new THREE.SphereGeometry(0.028, 8, 6), wood2, 0.03, 0.28, 0.014);
+      addMesh(g, new THREE.SphereGeometry(0.024, 8, 6), wood2, -0.032, 0.19, -0.012);
+      addMesh(g, new THREE.SphereGeometry(0.02, 8, 6), wood, 0, -0.026, 0);
     } else {
-      var gripM = stdMat(0x3b2a1e, { rough: 0.95 });
-      var guardM = stdMat(kind === 'glow' ? 0xd8b878 : (kind === 'abyss' ? 0xd9a24a : 0x8a929e), { metal: 0.9, rough: 0.35 });
+      var gripM = stdMat(0x3b2a1e, { rough: 0.95, flat: false });
+      var guardM = stdMat(kind === 'glow' ? 0xd8b878 : (kind === 'abyss' ? 0xd9a24a : 0x939ba6), { metal: 0.9, rough: 0.33 });
       var bladeM;
-      if (kind === 'iron') bladeM = stdMat(0xb8c0cc, { metal: 0.85, rough: 0.36 });
-      else if (kind === 'steel') bladeM = stdMat(0xd7dfea, { metal: 0.9, rough: 0.26 });
-      else if (kind === 'glow') bladeM = stdMat(0xbfeaff, { metal: 0.6, rough: 0.15, emissive: 0x2f9fff, ei: 1.5 });
-      else bladeM = stdMat(0xffc38a, { metal: 0.7, rough: 0.2, emissive: 0xff5a1e, ei: 1.6 });
+      if (kind === 'iron') bladeM = stdMat(0xc0c8d4, { metal: 0.9, rough: 0.34, flat: false });
+      else if (kind === 'steel') bladeM = stdMat(0xdfe6f0, { metal: 0.92, rough: 0.22, flat: false });
+      else if (kind === 'glow') bladeM = stdMat(0xbfe4ff, { metal: 0.65, rough: 0.14, emissive: 0x2f96e8, ei: 0.95 });
+      else bladeM = stdMat(0xffcb96, { metal: 0.72, rough: 0.18, emissive: 0xff5a1e, ei: 1.6 });
 
-      addMesh(g, new THREE.CylinderGeometry(0.017, 0.019, 0.15, 8), gripM, 0, 0.02, 0);
-      addMesh(g, new THREE.SphereGeometry(0.028, 8, 8), guardM, 0, -0.07, 0);
-      addMesh(g, new THREE.BoxGeometry(0.17, 0.028, 0.045), guardM, 0, 0.1, 0);
-      var blade = addMesh(g, new THREE.BoxGeometry(0.062, 0.58, 0.016), bladeM, 0, 0.4, 0);
-      addMesh(g, new THREE.ConeGeometry(0.044, 0.12, 4), bladeM, 0, 0.74, 0).rotation.y = Math.PI / 4;
+      addMesh(g, new THREE.CylinderGeometry(0.017, 0.019, 0.15, 8), gripM, 0, 0.01, 0);
+      addMesh(g, new THREE.SphereGeometry(0.028, 10, 8), guardM, 0, -0.075, 0);
+      addMesh(g, new THREE.BoxGeometry(0.16, 0.026, 0.044), guardM, 0, 0.085, 0);
+      addMesh(g, new THREE.BoxGeometry(0.058, 0.47, 0.013), bladeM, 0, 0.33, 0);
+      var tip = addMesh(g, new THREE.ConeGeometry(0.041, 0.11, 4), bladeM, 0, 0.62, 0);
+      tip.rotation.y = Math.PI / 4;
+      addMesh(g, new THREE.BoxGeometry(0.02, 0.43, 0.019), stdMat(kind === 'glow' ? 0xdff4ff : 0x8f98a4, { metal: 0.9, rough: 0.3, emissive: kind === 'glow' ? 0x4fc0ff : 0x000000, ei: kind === 'glow' ? 0.9 : 0 }), 0, 0.33, 0);
       if (kind === 'glow' || kind === 'abyss') {
-        var aura = new THREE.Mesh(
-          new THREE.BoxGeometry(0.1, 0.62, 0.03),
-          new THREE.MeshBasicMaterial({ color: kind === 'glow' ? 0x69ccff : 0xff7a2e, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false })
+        var auraMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(0.105, 0.56, 0.035),
+          new THREE.MeshBasicMaterial({ color: kind === 'glow' ? 0x69ccff : 0xff7a2e, transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false })
         );
-        aura.position.set(0, 0.4, 0);
-        g.add(aura);
+        auraMesh.position.set(0, 0.35, 0);
+        g.add(auraMesh);
       }
     }
     return g;
@@ -879,31 +923,33 @@
     var fat = m.fat;
     var mus = m.mus;
 
-    H.belly.scale.set(1 + 0.52 * fat + 0.06 * mus, 1 + 0.34 * fat, 1 + 0.62 * fat);
-    H.belly.position.set(0, 0.04 - 0.012 * fat, 0.015 + 0.04 * fat);
+    H.belly.scale.set(0.98 + 0.16 * fat + 0.04 * mus, 0.95 + 0.12 * fat, 0.85 + 0.34 * fat + 0.1 * mus);
+    H.belly.position.set(0, 0.12 - 0.01 * fat, 0.015 + 0.03 * fat);
 
-    H.chest.scale.set(1.0 + 0.2 * mus - 0.02 * fat, 1.02 + 0.08 * mus, 0.82 + 0.16 * fat + 0.16 * mus);
+    H.torso.scale.set(1.06 + 0.12 * mus + 0.02 * fat, 1 + 0.05 * mus, 0.76 + 0.05 * fat + 0.1 * mus);
+    H.yoke.scale.set(1.3 + 0.16 * mus, 0.52 + 0.04 * mus, 0.8 + 0.08 * mus);
+    H.pelvis.scale.set(1.1 + 0.08 * fat, 0.82, 0.92 + 0.1 * fat);
 
-    H.pelvis.scale.set(1 + 0.16 * fat + 0.04 * mus, 0.8, 0.88 + 0.16 * fat);
+    H.jaw.scale.set(0.97 + 0.06 * fat, 0.78, 0.97 + 0.05 * fat);
+    H.head.scale.set(0.97 + 0.03 * fat, 1.08, 0.98 + 0.03 * fat);
 
-    H.jaw.scale.set(1 + 0.07 * fat, 0.78, 1 + 0.06 * fat);
-    H.head.scale.set(1 + 0.05 * fat, 1.1 * (1 + 0.02 * fat), 1.02 + 0.05 * fat);
+    H.armL.g.position.x = -(0.252 + 0.026 * mus);
+    H.armR.g.position.x = 0.252 + 0.026 * mus;
+    H.armL.upper.scale.set(1 + 0.32 * mus, 1, 1 + 0.32 * mus);
+    H.armR.upper.scale.set(1 + 0.32 * mus, 1, 1 + 0.32 * mus);
+    H.armL.fore.scale.set(1 + 0.24 * mus, 1, 1 + 0.24 * mus);
+    H.armR.fore.scale.set(1 + 0.24 * mus, 1, 1 + 0.24 * mus);
+    H.armL.shoulder.scale.set(1 + 0.38 * mus, 1 + 0.16 * mus, 1 + 0.28 * mus);
+    H.armR.shoulder.scale.set(1 + 0.38 * mus, 1 + 0.16 * mus, 1 + 0.28 * mus);
 
-    H.armL.g.position.x = -(0.212 + 0.03 * mus);
-    H.armR.g.position.x = 0.212 + 0.03 * mus;
-    H.armL.upper.scale.set(1 + 0.3 * mus, 1, 1 + 0.3 * mus);
-    H.armR.upper.scale.set(1 + 0.3 * mus, 1, 1 + 0.3 * mus);
-    H.armL.fore.scale.set(1 + 0.22 * mus, 1, 1 + 0.22 * mus);
-    H.armR.fore.scale.set(1 + 0.22 * mus, 1, 1 + 0.22 * mus);
-    H.armL.shoulder.scale.set(1 + 0.42 * mus, 1 + 0.18 * mus, 1 + 0.3 * mus);
-    H.armR.shoulder.scale.set(1 + 0.42 * mus, 1 + 0.18 * mus, 1 + 0.3 * mus);
+    H.legL.thigh.scale.set(1 + 0.15 * fat, 1, 1 + 0.15 * fat);
+    H.legR.thigh.scale.set(1 + 0.15 * fat, 1, 1 + 0.15 * fat);
+    H.legL.shin.scale.set(1 + 0.09 * fat, 1, 1 + 0.09 * fat);
+    H.legR.shin.scale.set(1 + 0.09 * fat, 1, 1 + 0.09 * fat);
 
-    H.legL.thigh.scale.set(1 + 0.17 * fat, 1, 1 + 0.17 * fat);
-    H.legR.thigh.scale.set(1 + 0.17 * fat, 1, 1 + 0.17 * fat);
-    H.legL.shin.scale.set(1 + 0.1 * fat, 1, 1 + 0.1 * fat);
-    H.legR.shin.scale.set(1 + 0.1 * fat, 1, 1 + 0.1 * fat);
-
-    H.aura.material.opacity = (H.tier >= 2 ? 0.2 + H.tier * 0.045 : 0) * (0.85 + 0.15 * Math.sin(nowMs() * 0.002));
+    if (H.aura !== H.eq.handR) {
+      H.aura.material.opacity = (H.tier >= 2 ? 0.2 + H.tier * 0.045 : 0) * (0.85 + 0.15 * Math.sin(nowMs() * 0.002));
+    }
   }
 
   /* ---------------- 포즈 ---------------- */
@@ -919,12 +965,12 @@
 
   function poseHero(H, t, dt) {
     // 기준 자세로 리셋
-    H.hips.position.y = 0.9;
+    H.hips.position.y = 0.92;
     H.hips.rotation.set(0, 0, 0);
     H.spine.rotation.set(0, 0, 0);
     H.headGroup.rotation.set(0, 0, 0);
-    H.armL.g.rotation.set(0, 0, 0.1);
-    H.armR.g.rotation.set(0, 0, -0.1);
+    H.armL.g.rotation.set(0, 0, -0.15);
+    H.armR.g.rotation.set(0, 0, 0.15);
     H.armL.elbow.rotation.set(-0.14, 0, 0);
     H.armR.elbow.rotation.set(-0.18, 0, 0);
     H.legL.g.rotation.set(0, 0, 0);
@@ -939,7 +985,7 @@
     H.headGroup.rotation.x = Math.sin(t * 0.7 + 1) * 0.03;
     H.armL.g.rotation.x = Math.sin(t * 1.25) * 0.035;
     H.armR.g.rotation.x = Math.sin(t * 1.25 + 0.6) * 0.035;
-    H.hips.position.y = 0.9 + breathe * 0.004;
+    H.hips.position.y = 0.92 + breathe * 0.004;
 
     var p = anim.dur > 0 ? clamp((nowMs() / 1000 - anim.t0) / anim.dur, 0, 1) : 1;
     var mode = anim.mode;
@@ -948,7 +994,7 @@
     if (mode === 'squat') {
       var cyc = (p * 3) % 1;
       var bend = Math.sin(cyc * Math.PI);
-      H.hips.position.y = 0.9 - 0.19 * bend;
+      H.hips.position.y = 0.92 - 0.19 * bend;
       H.legL.g.rotation.x = -1.05 * bend;
       H.legR.g.rotation.x = -1.05 * bend;
       H.legL.knee.rotation.x = 1.9 * bend;
@@ -956,13 +1002,13 @@
       H.spine.rotation.x = 0.3 * bend;
       H.armL.g.rotation.x = -1.5 * bend;
       H.armR.g.rotation.x = -1.5 * bend;
-      H.armL.g.rotation.z = 0.25;
-      H.armR.g.rotation.z = -0.25;
+      H.armL.g.rotation.z = -0.28;
+      H.armR.g.rotation.z = 0.28;
     } else if (mode === 'pushup') {
       var cp = (p * 3) % 1;
       var b2 = Math.sin(cp * Math.PI);
       H.spine.rotation.x = 0.5 * b2;
-      H.hips.position.y = 0.9 - 0.1 * b2;
+      H.hips.position.y = 0.92 - 0.1 * b2;
       H.armL.g.rotation.x = -0.9 - 0.5 * b2;
       H.armR.g.rotation.x = -0.9 - 0.5 * b2;
       H.armL.elbow.rotation.x = -1.6 * b2;
@@ -978,13 +1024,13 @@
       H.armL.g.rotation.x = -0.35 * b3;
       H.armR.g.rotation.x = -0.35 * b3;
       H.spine.rotation.x = -0.12 * b3;
-      H.hips.position.y = 0.9 - 0.03 * b3;
+      H.hips.position.y = 0.92 - 0.03 * b3;
       H.legL.knee.rotation.x = 0.15 * b3;
       H.legR.knee.rotation.x = 0.15 * b3;
     } else if (mode === 'run') {
       var swing = Math.sin(p * Math.PI * 10);
       var lift = Math.abs(Math.cos(p * Math.PI * 10));
-      H.hips.position.y = 0.9 + lift * 0.045;
+      H.hips.position.y = 0.92 + lift * 0.045;
       H.legL.g.rotation.x = swing * 0.85;
       H.legR.g.rotation.x = -swing * 0.85;
       H.legL.knee.rotation.x = Math.max(0, -swing) * 1.3;
@@ -998,8 +1044,8 @@
     } else if (mode === 'read') {
       H.armL.g.rotation.x = -1.05;
       H.armR.g.rotation.x = -1.05;
-      H.armL.g.rotation.z = 0.32;
-      H.armR.g.rotation.z = -0.32;
+      H.armL.g.rotation.z = -0.18;
+      H.armR.g.rotation.z = 0.18;
       H.armL.elbow.rotation.x = -1.5;
       H.armR.elbow.rotation.x = -1.5;
       H.headGroup.rotation.x = 0.22 + Math.sin(p * Math.PI * 4) * 0.03;
@@ -1008,7 +1054,7 @@
       var a = p < 0.28 ? p / 0.28 : 1 - (p - 0.28) / 0.72;
       var e = p < 0.28 ? easeOutCubic(p / 0.28) : 1;
       H.armR.g.rotation.x = -2.5 * easeOutCubic(Math.min(1, p / 0.3)) + (p > 0.3 ? 3.1 * easeOutCubic((p - 0.3) / 0.35) : 0);
-      H.armR.g.rotation.z = -0.1 - 0.25 * Math.sin(p * Math.PI);
+      H.armR.g.rotation.z = 0.15 - 0.35 * Math.sin(p * Math.PI);
       H.armR.elbow.rotation.x = -0.3 - 0.6 * Math.sin(p * Math.PI);
       H.spine.rotation.y = 0.0 - 0.55 * Math.sin(p * Math.PI) * 0.9;
       H.spine.rotation.x = 0.16 * Math.sin(p * Math.PI);
@@ -1020,19 +1066,19 @@
       var h = Math.sin(p * Math.PI);
       H.spine.rotation.x = -0.2 * h;
       H.headGroup.rotation.x = -0.18 * h;
-      H.armL.g.rotation.z = 0.1 + 0.3 * h;
-      H.armR.g.rotation.z = -0.1 - 0.3 * h;
+      H.armL.g.rotation.z = -0.15 - 0.25 * h;
+      H.armR.g.rotation.z = 0.15 + 0.25 * h;
     } else if (mode === 'victory') {
       var v = easeOutCubic(Math.min(1, p * 2.2));
       var bounce = Math.sin(p * Math.PI * 3) * (1 - p) * 0.1;
       H.armR.g.rotation.x = -2.7 * v;
       H.armL.g.rotation.x = -2.5 * v;
-      H.armR.g.rotation.z = -0.1 - 0.35 * v;
-      H.armL.g.rotation.z = 0.1 + 0.35 * v;
+      H.armR.g.rotation.z = 0.15 + 0.35 * v;
+      H.armL.g.rotation.z = -0.15 - 0.35 * v;
       H.armL.elbow.rotation.x = -0.4 * v;
       H.armR.elbow.rotation.x = -0.4 * v;
       H.headGroup.rotation.x = -0.18 * v;
-      H.hips.position.y = 0.9 + bounce;
+      H.hips.position.y = 0.92 + bounce;
     }
   }
 
@@ -1131,20 +1177,40 @@
     key.shadow.radius = 3;
     scene.add(key);
 
-    var rim = new THREE.PointLight(0x6f8dff, 26, 16, 2);
-    rim.position.set(-3.4, 2.6, -2.6);
+    var rim = new THREE.PointLight(0x7d97ff, 44, 18, 2);
+    rim.position.set(-1.6, 2.4, -3.6);
     scene.add(rim);
 
     var warm = new THREE.PointLight(0xffb066, 14, 14, 2);
     warm.position.set(3.2, 1.2, 2.2);
     scene.add(warm);
 
-    var amb = new THREE.AmbientLight(0x404a63, 0.9);
+    var front = new THREE.PointLight(0xfff2dd, 9, 12, 2);
+    front.position.set(0.4, 1.7, 3.4);
+    scene.add(front);
+
+    var amb = new THREE.AmbientLight(0x404a63, 1.1);
     scene.add(amb);
+
+    // 달과 떠 있는 돌들 — 무대의 깊이감
+    var moon = new THREE.Mesh(
+      new THREE.CircleGeometry(0.95, 48),
+      new THREE.MeshBasicMaterial({ color: 0xcfe0ff, transparent: true, opacity: 0.05, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    moon.position.set(-3.1, 3.4, -9);
+    scene.add(moon);
+
+    var rockMat = stdMat(0x343d52, { rough: 0.95 });
+    for (var r = 0; r < 7; r++) {
+      var rk = new THREE.Mesh(new THREE.DodecahedronGeometry(rnd(0.1, 0.24), 0), rockMat);
+      rk.position.set(rnd(-4.5, 4.5), rnd(0.9, 2.6), rnd(-6, -2.6));
+      rk.rotation.set(rnd(0, 3), rnd(0, 3), rnd(0, 3));
+      scene.add(rk);
+    }
 
     // 무대
     platform = new THREE.Mesh(
-      new THREE.CylinderGeometry(2.35, 2.5, 0.16, 64),
+      new THREE.CylinderGeometry(1.95, 2.08, 0.16, 64),
       stdMat(0x232838, { rough: 0.95 })
     );
     platform.position.y = -0.08;
@@ -1152,14 +1218,14 @@
     scene.add(platform);
 
     var ring = new THREE.Mesh(
-      new THREE.TorusGeometry(2.42, 0.055, 8, 72),
+      new THREE.TorusGeometry(2.01, 0.05, 8, 72),
       stdMat(0x3a4258, { rough: 0.7, metal: 0.3 })
     );
     ring.rotation.x = Math.PI / 2;
     ring.position.y = 0.01;
     scene.add(ring);
 
-    var runeGeo = new THREE.CircleGeometry(2.36, 64);
+    var runeGeo = new THREE.CircleGeometry(1.96, 64);
     runeMesh = new THREE.Mesh(runeGeo, new THREE.MeshBasicMaterial({
       map: makeRuneTexture(), transparent: true, opacity: 0.85,
       blending: THREE.AdditiveBlending, depthWrite: false
@@ -1173,7 +1239,7 @@
     for (var i = 0; i < 18; i++) {
       var a = i / 18 * Math.PI * 2;
       var b = new THREE.Mesh(new THREE.BoxGeometry(rnd(0.18, 0.34), rnd(0.05, 0.12), rnd(0.18, 0.3)), stoneMat);
-      b.position.set(Math.cos(a) * rnd(2.55, 2.75), -0.02, Math.sin(a) * rnd(2.55, 2.75));
+      b.position.set(Math.cos(a) * rnd(2.12, 2.3), -0.02, Math.sin(a) * rnd(2.12, 2.3));
       b.rotation.y = rnd(0, Math.PI);
       b.receiveShadow = true;
       b.castShadow = true;
@@ -1185,7 +1251,7 @@
     var pos = new Float32Array(N * 3);
     for (var j = 0; j < N; j++) {
       var ang = rnd(0, Math.PI * 2);
-      var rad = rnd(0.4, 2.6);
+      var rad = rnd(0.4, 2.2);
       pos[j * 3] = Math.cos(ang) * rad;
       pos[j * 3 + 1] = rnd(0.1, 2.8);
       pos[j * 3 + 2] = Math.sin(ang) * rad;
@@ -1205,7 +1271,7 @@
     heroTier = tierIndex();
 
     ghostHero = buildHero({ ghost: true });
-    ghostHero.root.position.set(-1.45, 0, -0.15);
+    ghostHero.root.position.set(-1.22, 0, -0.12);
     ghostHero.root.rotation.y = ghostFacing;
     ghostHero.root.visible = previewOn;
     scene.add(ghostHero.root);
@@ -1221,9 +1287,9 @@
     var w = el.stage.clientWidth || 800;
     var h = el.stage.clientHeight || 500;
     var aspect = w / h;
-    var needW = 2.7;
-    var needH = 2.3;
-    if (previewOn) { needW = 3.2; needH = 2.6; }
+    var needW = 2.5;
+    var needH = 2.4;
+    if (previewOn) { needW = 3.35; needH = 2.35; }
     if (B.on && B.key) {
       var f = MONSTERS[B.key].frame;
       needW = Math.max(needW, f.w);
@@ -1232,7 +1298,7 @@
     var vFov = THREE.MathUtils.degToRad(camera.fov);
     var dW = (needW / 2) / (Math.tan(vFov / 2) * Math.max(aspect, 0.35));
     var dH = (needH / 2) / Math.tan(vFov / 2);
-    view.baseDist = clamp(Math.max(dW, dH) * 1.06, 3.4, 10.5);
+    view.baseDist = clamp(Math.max(dW, dH) * 1.02, 2.9, 10.5);
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
   }
@@ -1331,11 +1397,14 @@
       var armRO = new THREE.Group(); armRO.position.set(0.32, 1.0, 0); g.add(armRO);
       addMesh(armRO, new THREE.CapsuleGeometry(0.075, 0.28, 4, 8), skinO, 0, -0.16, 0);
       addMesh(armRO, new THREE.SphereGeometry(0.12, 10, 8), ironO, 0, 0.02, 0);
-      var axeG = new THREE.Group(); axeG.position.set(0, -0.34, 0.04); armRO.add(axeG);
-      addMesh(axeG, new THREE.CylinderGeometry(0.022, 0.022, 0.92, 6), stdMat(0x5d4126, { rough: 0.9 }), 0, 0.3, 0);
-      addMesh(axeG, new THREE.BoxGeometry(0.26, 0.3, 0.05), ironO, 0.13, 0.68, 0);
-      addMesh(axeG, new THREE.BoxGeometry(0.2, 0.24, 0.05), ironO, -0.11, 0.66, 0);
-      axeG.rotation.x = -0.25;
+      var axeG = new THREE.Group(); axeG.position.set(0.02, -0.42, 0.08); armRO.add(axeG);
+      axeG.rotation.set(0.35, 0, 0.12);
+      addMesh(axeG, new THREE.CylinderGeometry(0.02, 0.022, 0.62, 6), stdMat(0x5d4126, { rough: 0.9 }), 0, 0.2, 0);
+      var axeHead = new THREE.Group(); axeHead.position.set(0.0, 0.52, 0); axeG.add(axeHead);
+      addMesh(axeHead, new THREE.BoxGeometry(0.055, 0.26, 0.06), ironO, 0, 0, 0);
+      var bl1 = addMesh(axeHead, new THREE.BoxGeometry(0.16, 0.2, 0.035), ironO, 0.1, 0.02, 0);
+      bl1.scale.set(1, 1, 1);
+      addMesh(axeHead, new THREE.BoxGeometry(0.13, 0.16, 0.035), ironO, -0.09, 0.0, 0);
       hitPt.position.set(0, 1.45, 0);
       tick = function (t) {
         torsoO.scale.y = 1 + Math.sin(t * 2.2) * 0.025;
@@ -1344,30 +1413,34 @@
         headO.rotation.y = Math.sin(t * 0.9) * 0.2;
       };
     } else if (key === 'reaper') {
-      var robeM = stdMat(0x1f1b2c, { rough: 0.95 });
-      var robe = addMesh(g, new THREE.ConeGeometry(0.42, 1.55, 12, 1, true), robeM, 0, 0.78, 0);
+      var robeM = stdMat(0x211d30, { rough: 0.95 });
+      var robe = addMesh(g, new THREE.ConeGeometry(0.33, 1.24, 14, 2, true), robeM, 0, 0.66, 0);
       robe.material.side = THREE.DoubleSide;
-      var hood = addMesh(g, new THREE.SphereGeometry(0.22, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.72), robeM, 0, 1.52, 0);
-      hood.scale.set(1, 1.15, 0.95);
+      var shouldersR = addMesh(g, new THREE.SphereGeometry(0.19, 14, 10), robeM, 0, 1.26, 0);
+      shouldersR.scale.set(1.3, 0.62, 1.05);
+      var hood = addMesh(g, new THREE.SphereGeometry(0.172, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.66), robeM, 0, 1.36, 0);
+      hood.scale.set(1, 1.15, 1);
       var voidM = stdMat(0x05040a, { rough: 1 });
-      addMesh(g, new THREE.SphereGeometry(0.15, 12, 10), voidM, 0, 1.5, 0.03);
-      var eyeL = addMesh(g, new THREE.SphereGeometry(0.026, 8, 8), stdMat(0xff3b2f, { emissive: 0xff2a1a, ei: 2.4 }), -0.055, 1.52, 0.14);
-      var eyeR = addMesh(g, new THREE.SphereGeometry(0.026, 8, 8), stdMat(0xff3b2f, { emissive: 0xff2a1a, ei: 2.4 }), 0.055, 1.52, 0.14);
-      var scytheG = new THREE.Group(); scytheG.position.set(0.42, 0, 0.05); g.add(scytheG);
-      addMesh(scytheG, new THREE.CylinderGeometry(0.022, 0.026, 2.0, 6), stdMat(0x2c2118, { rough: 0.9 }), 0, 1.0, 0);
-      var bladeS = addMesh(scytheG, new THREE.TorusGeometry(0.34, 0.035, 5, 14, Math.PI * 0.82), stdMat(0x9aa6b4, { metal: 0.9, rough: 0.3 }), 0.02, 1.98, 0);
-      bladeS.rotation.z = -0.4;
-      var armLS = addMesh(g, new THREE.CapsuleGeometry(0.035, 0.4, 4, 6), robeM, -0.26, 1.2, 0.05);
-      armLS.rotation.z = 0.5;
-      var armRS = addMesh(g, new THREE.CapsuleGeometry(0.035, 0.34, 4, 6), robeM, 0.28, 1.16, 0.05);
-      armRS.rotation.z = -0.35;
-      hitPt.position.set(0, 1.7, 0);
+      addMesh(g, new THREE.SphereGeometry(0.118, 12, 10), voidM, 0, 1.365, 0.05);
+      var eyeL = addMesh(g, new THREE.SphereGeometry(0.024, 8, 8), stdMat(0xff4a36, { emissive: 0xff2a1a, ei: 2.4 }), -0.044, 1.39, 0.142);
+      var eyeR = addMesh(g, new THREE.SphereGeometry(0.024, 8, 8), stdMat(0xff4a36, { emissive: 0xff2a1a, ei: 2.4 }), 0.044, 1.39, 0.142);
+      var armLS = addMesh(g, new THREE.CapsuleGeometry(0.032, 0.3, 4, 8), robeM, -0.22, 1.1, 0.05);
+      armLS.rotation.z = 0.42;
+      var armRS = addMesh(g, new THREE.CapsuleGeometry(0.032, 0.28, 4, 8), robeM, 0.23, 1.06, 0.08);
+      armRS.rotation.z = -0.5;
+      var scytheG = new THREE.Group(); scytheG.position.set(0.4, 0.05, 0.12); g.add(scytheG);
+      scytheG.rotation.z = -0.3;
+      addMesh(scytheG, new THREE.CylinderGeometry(0.017, 0.02, 1.4, 6), stdMat(0x2c2118, { rough: 0.9 }), 0, 0.65, 0);
+      var bladeS = addMesh(scytheG, new THREE.TorusGeometry(0.27, 0.026, 5, 16, Math.PI * 0.8), stdMat(0xb4c0ce, { metal: 0.9, rough: 0.26 }), -0.02, 1.3, 0);
+      bladeS.rotation.z = -1.25;
+      hitPt.position.set(0, 1.6, 0);
       tick = function (t) {
-        g.position.y = Math.sin(t * 1.15) * 0.07;
-        robe.rotation.z = Math.sin(t * 0.9) * 0.02;
-        eyeL.material.emissiveIntensity = 2 + Math.sin(t * 4) * 0.7;
-        eyeR.material.emissiveIntensity = 2 + Math.sin(t * 4) * 0.7;
-        scytheG.rotation.z = Math.sin(t * 0.7) * 0.04;
+        g.position.y = Math.sin(t * 1.15) * 0.06;
+        robe.rotation.z = Math.sin(t * 0.9) * 0.015;
+        eyeL.material.emissiveIntensity = 2.2 + Math.sin(t * 4) * 0.7;
+        eyeR.material.emissiveIntensity = 2.2 + Math.sin(t * 4) * 0.7;
+        scytheG.rotation.z = -0.3 + Math.sin(t * 0.7) * 0.03;
+        hood.rotation.y = Math.sin(t * 0.5) * 0.08;
       };
     } else if (key === 'dragon') {
       var scaleM = stdMat(0x8c2f2a, { rough: 0.6, metal: 0.15 });
@@ -1433,11 +1506,13 @@
   function showMonster(key) {
     hideMonster();
     monsterGroup = buildMonster(key);
-    monsterGroup.position.set(1.55, 0, 0);
-    monsterGroup.rotation.y = -Math.PI / 2;
+    var mx = MONSTERS[key].x || 1.4;
+    monsterGroup.position.set(mx, 0, 0);
+    monsterGroup.rotation.y = -Math.PI / 2 + 0.42;
     monsterGroup.scale.setScalar(MONSTERS[key].scale || 1);
     scene.add(monsterGroup);
     B.monster = monsterGroup;
+    B.baseX = mx;
   }
 
   function hideMonster() {
@@ -1510,17 +1585,33 @@
   function slashFx() {
     if (!hero) return;
     var mat = new THREE.MeshBasicMaterial({
-      color: 0xfff0c8, transparent: true, opacity: 0.85,
+      color: 0xfff4dc, transparent: true, opacity: 0.42,
       side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
     });
-    var m = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.62, 20, 1, -0.7, 1.5), mat);
+    var m = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.355, 24, 1, -0.7, 1.4), mat);
     m.position.copy(hero.headGroup.getWorldPosition(new THREE.Vector3()));
-    m.position.x += 0.45;
+    m.position.x += 0.5;
     m.position.y -= 0.25;
-    m.position.z += 0.55;
-    m.rotation.set(0.1, -0.9, 1.4);
+    m.position.z += 0.42;
+    m.rotation.set(0.15, -0.85, 0.9);
     scene.add(m);
     transients.push({ mesh: m, life: 0, max: 0.28, kind: 'slash' });
+  }
+
+  var dotTex = null;
+  function makeDotTexture() {
+    if (dotTex) return dotTex;
+    var c = document.createElement('canvas');
+    c.width = c.height = 64;
+    var g2 = c.getContext('2d');
+    var grad = g2.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, 'rgba(255,255,255,1)');
+    grad.addColorStop(0.35, 'rgba(255,236,200,0.9)');
+    grad.addColorStop(1, 'rgba(255,200,140,0)');
+    g2.fillStyle = grad;
+    g2.fillRect(0, 0, 64, 64);
+    dotTex = new THREE.CanvasTexture(c);
+    return dotTex;
   }
 
   function burstFx(pos, color) {
@@ -1534,7 +1625,7 @@
     }
     geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
     var mat = new THREE.PointsMaterial({
-      color: color || 0xffd48a, size: 0.09, transparent: true, opacity: 1,
+      color: color || 0xffd48a, size: 0.16, map: makeDotTexture(), transparent: true, opacity: 1,
       blending: THREE.AdditiveBlending, depthWrite: false
     });
     var pts = new THREE.Points(geo, mat);
@@ -1555,8 +1646,8 @@
         continue;
       }
       if (tr.kind === 'slash') {
-        tr.mesh.scale.setScalar(0.7 + p * 0.9);
-        tr.mesh.material.opacity = 0.9 * (1 - p);
+        tr.mesh.scale.setScalar(0.8 + p * 0.8);
+        tr.mesh.material.opacity = 0.55 * (1 - p);
         tr.mesh.rotation.z += dt * 4;
       } else if (tr.kind === 'burst') {
         var pos = tr.mesh.geometry.attributes.position;
@@ -1577,10 +1668,10 @@
      13. 카메라 · 루프
      --------------------------------------------------------- */
   function updateCamera(t, dt) {
-    var tx = 0.12;
-    var ty = 1.0;
-    if (previewOn) tx = 0.02;
-    if (B.on) tx = 0.42;
+    var tx = 0.06;
+    var ty = 0.98;
+    if (previewOn) tx = -0.58;
+    if (B.on) tx = 0.52;
     camTarget.lerp(new THREE.Vector3(tx, ty, 0), 1 - Math.exp(-dt * 3.5));
 
     if (!view.userTouched && t - view.lastInput > 5) {
@@ -1589,7 +1680,7 @@
 
     var r = view.baseDist * view.zoom;
     var cx = camTarget.x + Math.sin(view.yaw) * Math.cos(view.pitch) * r;
-    var cy = camTarget.y + Math.sin(view.pitch) * r + 0.25;
+    var cy = camTarget.y + Math.sin(view.pitch) * r + 0.02;
     var cz = Math.cos(view.yaw) * Math.cos(view.pitch) * r;
     camera.position.lerp(new THREE.Vector3(cx, cy, cz), 1 - Math.exp(-dt * 4.2));
 
@@ -1646,7 +1737,7 @@
       hero.targetMorph.fat = clamp((state.weight - TARGET_W) / (START_W - TARGET_W), 0, 1);
       hero.targetMorph.mus = clamp((state.str - 4) / 26, 0, 1);
       applyMorph(hero, dt);
-      hero.root.rotation.y = lerp(hero.root.rotation.y, B.on ? 1.05 : -0.08, 1 - Math.exp(-dt * 4));
+      hero.root.rotation.y = lerp(hero.root.rotation.y, B.on ? 0.95 : -0.08, 1 - Math.exp(-dt * 4));
       poseHero(hero, t, dt);
       if (hero.cape) hero.cape.rotation.x = 0.22 + Math.sin(t * 1.6) * 0.05 + 0.05;
       if (hero.wingL) hero.wingL.rotation.y = 1.9 + Math.sin(t * 1.7) * 0.12;
@@ -1701,12 +1792,17 @@
     var token = ++B.token;
 
     showMonster(key);
+    el.stage.classList.add('in-battle');
     el.battleHud.classList.remove('hidden');
     el.playerHud.classList.remove('hidden');
     el.mName.textContent = m.name;
     updateBattleHud();
     fitCamera();
     updateUI();
+    var srect = el.stage.getBoundingClientRect();
+    if (srect.top < 0 || srect.bottom > window.innerHeight) {
+      try { el.stage.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { el.stage.scrollIntoView(); }
+    }
     log('⚔️ <b>' + m.name + '</b>이(가) 모습을 드러냈다. (HP ' + m.hp + ')', 'sys');
     log('내 공격력 ' + Math.round(p.atk) + ' · 방어력 ' + Math.round(p.def) + ' — ' + hitsToKill(m, p), 'muted');
     playAnim('idle');
@@ -1767,8 +1863,9 @@
     if (!B.monster) return;
     floatText(String(dmg), crit ? 'crit' : '');
     flashMonster();
-    B.monster.position.x = 1.55 + rnd(-0.06, 0.06);
-    setTimeout(function () { if (B.monster) B.monster.position.x = 1.55; }, 120);
+    var baseX = B.baseX || 1.4;
+    B.monster.position.x = baseX + rnd(-0.05, 0.05);
+    setTimeout(function () { if (B.monster) B.monster.position.x = baseX; }, 120);
     var hp = monsterHeadWorld();
     if (hp) burstFx(hp, crit ? 0xffe6a0 : 0xffc27a);
   }
@@ -1785,18 +1882,18 @@
     if (!B.monster) return;
     var list = [];
     B.monster.traverse(function (o) {
-      if (o.isMesh && o.material && o.material.emissive) {
-        list.push([o.material, o.material.emissive.getHex(), o.material.emissiveIntensity]);
-        o.material.emissive.setHex(0xffffff);
-        o.material.emissiveIntensity = 1;
-      }
+      if (!o.isMesh || !o.material || !o.material.emissive) return;
+      for (var i = 0; i < list.length; i++) if (list[i][0] === o.material) return;
+      list.push([o.material, o.material.emissive.getHex(), o.material.emissiveIntensity]);
+      o.material.emissive.setHex(0xff8a4a);
+      o.material.emissiveIntensity = 0.3;
     });
     setTimeout(function () {
       list.forEach(function (item) {
         item[0].emissive.setHex(item[1]);
         item[0].emissiveIntensity = item[2];
       });
-    }, 110);
+    }, 120);
   }
 
   function winBattle(token, oneShot) {
@@ -1859,6 +1956,7 @@
   function stopBattle(keepLog) {
     B.token++;
     B.on = false;
+    el.stage.classList.remove('in-battle');
     el.battleHud.classList.add('hidden');
     el.playerHud.classList.add('hidden');
     hideMonster();
@@ -1870,6 +1968,7 @@
   function endBattle() {
     B.token++;
     B.on = false;
+    el.stage.classList.remove('in-battle');
     el.battleHud.classList.add('hidden');
     el.playerHud.classList.add('hidden');
     hideMonster();
@@ -2105,8 +2204,11 @@
     el.loading.classList.remove('done');
     el.loading.classList.add('error');
     el.loading.innerHTML = '<div class="err-mark">⚠️</div><p>' +
-      '3D 무대를 불러오지 못했어요.<br />네트워크 확인 후 새로고침해 주세요.<br /><small>(' +
-      String(err && err.message ? err.message : err) + ')</small></p>';
+      '3D 무대를 불러오지 못했어요.<br />네트워크 확인 후 다시 시도해 주세요.<br /><small>(' +
+      String(err && err.message ? err.message : err) + ')</small></p>' +
+      '<button class="btn primary" id="retry3d">다시 시도</button>';
+    var rb = document.getElementById('retry3d');
+    if (rb) rb.addEventListener('click', function () { location.reload(); });
   }
 
   function boot() {
