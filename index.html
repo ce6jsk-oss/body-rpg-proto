@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b0e15" />
+<title>바람의 모험 · 3D 바디 RPG</title>
+<meta name="description" content="내 몸의 0.1kg 변화가 3D 판타지 모험가로 자라는 성장 RPG 프로토타입 — 운동과 독서로 스탯을 올리고 고블린과 리퍼를 사냥하세요." />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="sigil" aria-hidden="true">⚔</div>
+      <div class="brand-txt">
+        <h1>바람의 모험</h1>
+        <p class="sub" id="headSub">176cm · 84.4kg → 70.0kg</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="chip chip-lv" id="lvChip">Lv.1</span>
+      <span class="chip chip-gear" id="gearChip">나무 몽둥이 · 누더기</span>
+      <button class="icon-btn" id="helpBtn" aria-label="도움말">?</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage-card">
+      <div class="stage" id="stage">
+        <canvas id="scene"></canvas>
+
+        <div class="hud-battle hidden" id="battleHud">
+          <div class="mplate">
+            <div class="plate-row"><span class="mname" id="mName">고블린</span><span class="mhp" id="mHpText">38 / 38</span></div>
+            <div class="bar bar-hp"><i id="mHpBar"></i></div>
+          </div>
+        </div>
+
+        <div class="hud-player hidden" id="playerHud">
+          <div class="pplate">
+            <div class="plate-row"><span class="pname">정바람</span><span class="mhp" id="pHpText">81 / 81</span></div>
+            <div class="bar bar-hp player"><i id="pHpBar"></i></div>
+          </div>
+          <button class="retreat" id="retreatBtn">후퇴</button>
+        </div>
+
+        <div class="name-tag hidden" id="heroTag"><b>지금</b><span id="heroTagW">84.4kg</span></div>
+        <div class="name-tag ghost hidden" id="ghostTag"><b>목표</b><span>70.0kg · 핏</span></div>
+
+        <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+
+        <div class="stage-tools">
+          <button class="tool-btn" id="previewBtn" aria-pressed="false">
+            <span class="dot"></span><span>70.0kg 핏 미리보기</span>
+          </button>
+          <button class="tool-btn ghostly" id="camReset">시점 초기화</button>
+        </div>
+
+        <div class="stage-hint" id="stageHint">드래그로 회전 · 휠/핀치로 확대</div>
+
+        <div class="stage-loading" id="loading">
+          <div class="spinner"></div>
+          <p>3D 모험가를 소환하는 중…</p>
+        </div>
+      </div>
+
+      <div class="coach">
+        <div class="coach-face" aria-hidden="true">🗡️</div>
+        <div class="coach-main">
+          <div class="coach-head">
+            <span class="coach-name">모험가 AI 파트너</span>
+            <span class="coach-meta" id="coachMeta">오늘 0회 · 연속 0일</span>
+          </div>
+          <p class="coach-text" id="coachText">…</p>
+          <div class="coach-replies" id="coachReplies">
+            <button data-reply="done">오늘 운동 완료!</button>
+            <button data-reply="tired">너무 힘들다...</button>
+            <button data-reply="preview">목표 핏 보여줘</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="card">
+        <div class="card-head">
+          <h2>모험가 상태</h2>
+          <span class="badge" id="streakBadge">🔥 0일 연속</span>
+        </div>
+
+        <div class="weight-block">
+          <div class="weight-now"><span id="weightBig">84.4</span><em>kg</em></div>
+          <div class="weight-goal">목표 70.0kg · <span id="toGoal">-14.4kg</span></div>
+          <div class="bar bar-goal"><i id="goalBar"></i></div>
+          <div class="goal-ends"><span>70.0</span><span>시작 84.4</span></div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat" data-stat="str">
+            <div class="stat-top"><span class="sname">STR <em>근력</em></span><span class="sval" data-val="str">5</span></div>
+            <div class="bar"><i data-bar="str"></i></div>
+          </div>
+          <div class="stat" data-stat="vit">
+            <div class="stat-top"><span class="sname">VIT <em>체력</em></span><span class="sval" data-val="vit">5</span></div>
+            <div class="bar"><i data-bar="vit"></i></div>
+          </div>
+          <div class="stat" data-stat="agi">
+            <div class="stat-top"><span class="sname">AGI <em>민첩</em></span><span class="sval" data-val="agi">5</span></div>
+            <div class="bar"><i data-bar="agi"></i></div>
+          </div>
+          <div class="stat" data-stat="int">
+            <div class="stat-top"><span class="sname">INT <em>지능</em></span><span class="sval" data-val="int">3</span></div>
+            <div class="bar"><i data-bar="int"></i></div>
+          </div>
+        </div>
+
+        <div class="xp-line">
+          <span class="lvl">Lv.<b id="lv">1</b></span>
+          <div class="bar bar-xp"><i id="xpBar"></i></div>
+          <span class="xp-text" id="xpText">0 / 55</span>
+        </div>
+
+        <div class="combat-row">
+          <span>공격 <b id="atk">12</b></span>
+          <span>방어 <b id="def">4</b></span>
+          <span>체력 <b id="maxhp">81</b></span>
+          <span>치명 <b id="crit">11%</b></span>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>체중 조절</h2>
+          <span class="hint">0.1kg 단위</span>
+        </div>
+        <input type="range" id="weightRange" class="range" min="70" max="84.4" step="0.1" value="84.4" aria-label="체중 조절" />
+        <div class="range-marks"><span>70.0 목표</span><span>84.4 시작</span></div>
+        <div class="btn-row">
+          <button class="btn" id="wDown">− 0.1kg</button>
+          <button class="btn" id="wUp">+ 0.1kg</button>
+        </div>
+        <p class="note">운동으로 <b>700kcal</b>가 쌓일 때마다 몸이 실제로 0.1kg 가벼워져요. 오늘 소모 <b id="todayKcal">0</b>kcal</p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>오늘의 훈련</h2>
+          <span class="hint">기록하면 스탯 + EXP</span>
+        </div>
+        <div class="workout-grid" id="workoutGrid"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>던전</h2>
+          <span class="hint">몬스터를 골라 사냥</span>
+        </div>
+        <div class="monster-list" id="monsterList"></div>
+        <div class="log-wrap">
+          <div class="log-head"><span>전투 기록</span><b class="gold-amt">🪙 <span id="gold">0</span></b></div>
+          <div class="log" id="combatLog"></div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <p>프로토타입 데모 — 모든 기록은 이 브라우저에만 저장됩니다.</p>
+    <div class="foot-actions">
+      <button id="resetBtn" class="link-btn">모험 초기화</button>
+      <a href="https://github.com/ce6jsk-oss/body-rpg-proto" target="_blank" rel="noopener">GitHub 저장소</a>
+    </div>
+  </footer>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<dialog id="helpDialog" class="modal">
+  <h3>이 프로토타입은 이렇게 움직여요</h3>
+  <ul>
+    <li><b>0.1kg의 마법</b> — 체중 슬라이더를 움직이면 복부·허리·허벅지·얼굴이 실시간으로 줄고 늘어납니다. 근력(STR)이 오르면 어깨·팔·가슴이 탄탄해집니다.</li>
+    <li><b>70.0kg 핏 미리보기</b> — 왼쪽에 목표 체형이 홀로그램으로 서서 지금의 나와 나란히 비교됩니다.</li>
+    <li><b>운동 기록</b> — 훈련 버튼을 누르면 STR·VIT·AGI·INT와 EXP가 오르고, 레벨과 장비가 진화합니다. 700kcal마다 실제 체중이 0.1kg 빠집니다.</li>
+    <li><b>전투</b> — 스탯이 낮으면 고블린에게도 고전하지만, 훈련을 쌓으면 한두 방에 처치됩니다. 리퍼와 드래곤은 아직 멀었습니다.</li>
+    <li><b>코치</b> — 말풍선의 빠른 응답으로 대화하면 오늘의 훈련 상태에 맞춰 반응합니다.</li>
+  </ul>
+  <p class="modal-note">데모용 수치입니다. 실제 감량은 식단·수면·근육량에 따라 다르게 진행됩니다.</p>
+  <div class="modal-actions"><button class="btn primary" data-close>모험 계속하기</button></div>
+</dialog>
+
+<dialog id="resetDialog" class="modal">
+  <h3>모험을 처음으로 되돌릴까요?</h3>
+  <p>체중·스탯·레벨·장비·사냥 기록이 모두 사라지고 <b>84.4kg · Lv.1</b>에서 다시 시작합니다.</p>
+  <div class="modal-actions">
+    <button class="btn" data-close>취소</button>
+    <button class="btn danger" id="confirmReset">초기화</button>
+  </div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
